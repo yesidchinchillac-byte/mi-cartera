@@ -1,0 +1,9 @@
+{
+  "name": "Mi Cartera",
+  "short_name": "Mi Cartera",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#1769e0",
+  "icons": []
+}

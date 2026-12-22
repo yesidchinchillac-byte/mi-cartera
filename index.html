@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1769e0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Mi Cartera">
+<link rel="manifest" href="manifest.json">
+<title>Mi Cartera</title>
+<style>
+:root{--blue:#1769e0;--ink:#172033;--muted:#6b7280;--bg:#f4f7fb;--line:#e6ebf2;--green:#138a57;--red:#c43d48;--amber:#a76508}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{background:linear-gradient(135deg,#1769e0,#3488f4);color:white;padding:22px 18px 28px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:23px;font-weight:750;letter-spacing:-.5px}.sub{font-size:12px;opacity:.85;margin-top:3px}.avatar{width:38px;height:38px;border-radius:50%;background:#ffffff27;display:grid;place-items:center;font-weight:700}
+main{max-width:760px;margin:auto;padding:0 15px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-14px}.metric{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 4px 16px #182a4410}.metric small{color:var(--muted);font-size:11px}.metric strong{display:block;font-size:21px;margin-top:7px;letter-spacing:-.5px}.metric .blue{color:var(--blue)}.metric .green{color:var(--green)}
+.section{display:none;padding-top:22px}.section.active{display:block}.heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 13px}.heading h2{font-size:18px;margin:0}.muted{color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:12px;padding:12px 15px;font-weight:650;background:var(--blue);color:white;font-size:14px;cursor:pointer}.btn.secondary{background:#eaf1ff;color:var(--blue)}.btn.light{background:#f0f2f6;color:#374151}.btn.danger{background:#fff0f0;color:var(--red)}.btn.full{width:100%}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:10px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.name{font-weight:700}.pill{font-size:11px;border-radius:99px;padding:5px 9px;background:#edf2f7;color:#536071;white-space:nowrap}.pill.ok{background:#e7f7ef;color:var(--green)}.pill.late{background:#fff0f0;color:var(--red)}.pill.pending{background:#fff5df;color:var(--amber)}
+input,select,textarea{width:100%;padding:13px;border:1px solid #dce3ec;border-radius:11px;background:white;font:inherit;font-size:15px;color:var(--ink);margin-top:6px}label{font-size:12px;font-weight:650;color:#4b5563;display:block;margin:12px 0 0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.search{margin:0 0 12px}.empty{text-align:center;padding:28px 12px;color:var(--muted);background:white;border:1px dashed #d8e0eb;border-radius:15px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:#737d8c;font-size:10px;display:grid;gap:4px;justify-items:center;min-width:58px}nav button b{font-size:20px;font-weight:500}nav button.active{color:var(--blue);font-weight:750}
+.modal{position:fixed;inset:0;background:#10182777;display:none;align-items:flex-end;z-index:10}.modal.show{display:flex}.sheet{background:var(--bg);width:100%;max-width:760px;margin:auto;border-radius:22px 22px 0 0;padding:20px 17px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}.sheet h3{margin:0 0 8px}.close{float:right;border:0;background:#e9edf3;border-radius:50%;width:32px;height:32px;font-size:18px}
+small.hint{display:block;color:var(--muted);line-height:1.45;margin-top:8px}
+@media(min-width:600px){.metrics{grid-template-columns:repeat(4,1fr)}header{border-radius:0 0 28px 28px}.modal{align-items:center}.sheet{border-radius:22px}}
+</style></head>
+<body>
+<header><div class="top"><div><div class="brand">Mi Cartera</div><div class="sub">Control sencillo de tus cuentas por cobrar</div></div><div class="avatar">MC</div></div></header>
+<main>
+<div class="metrics">
+ <div class="metric"><small>Por cobrar</small><strong class="blue" id="mBalance">$0</strong></div>
+ <div class="metric"><small>Clientes</small><strong id="mClients">0</strong></div>
+ <div class="metric"><small>Créditos registrados</small><strong id="mCredits">$0</strong></div>
+ <div class="metric"><small>Abonos recibidos</small><strong class="green" id="mPayments">$0</strong></div>
+</div>
+<section id="home" class="section active">
+ <div class="heading"><h2>Resumen de cartera</h2><button class="btn" onclick="openCredit()">＋ Crédito</button></div>
+ <div class="card"><div class="row"><div><div class="name">Pagos vencidos</div><div class="muted">Créditos con fecha límite superada</div></div><strong id="mLate" style="color:var(--red);font-size:22px">0</strong></div></div>
+ <div class="heading"><h2>Actividad reciente</h2><button class="btn secondary" onclick="showTab('movements')">Ver todo</button></div>
+ <div id="recent"></div>
+</section>
+<section id="clients" class="section">
+ <div class="heading"><h2>Clientes</h2><button class="btn" onclick="openClient()">＋ Cliente</button></div>
+ <input class="search" id="clientSearch" placeholder="Buscar cliente..." oninput="renderClients()"><div id="clientList"></div>
+</section>
+<section id="movements" class="section">
+ <div class="heading"><h2>Movimientos</h2><button class="btn" onclick="openCredit()">＋ Crédito</button></div>
+ <div id="movementList"></div>
+</section>
+<section id="reports" class="section">
+ <div class="heading"><h2>Informes y respaldo</h2></div>
+ <div class="card"><div class="name">Resumen</div><p class="muted" id="reportSummary"></p><div class="actions"><button class="btn secondary" onclick="exportCSV()">Exportar movimientos CSV</button><button class="btn secondary" onclick="backup()">Descargar copia de seguridad</button></div></div>
+ <div class="card"><div class="name">Restaurar copia</div><input type="file" id="restoreFile" accept="application/json"><button class="btn light full" onclick="restoreBackup()">Restaurar datos</button><small class="hint">La restauración reemplaza los datos actuales de este dispositivo.</small></div>
+ <div class="card"><div class="name">Almacenamiento</div><p class="muted">Esta primera versión guarda la información en este navegador y dispositivo. Haz copias de seguridad periódicas. Para sincronizar entre iPhone y computador necesitaremos conectar una base de datos en la nube.</p></div>
+</section>
+</main>
+<nav>
+<button class="active" data-tab="home" onclick="showTab('home')"><b>⌂</b>Inicio</button>
+<button data-tab="clients" onclick="showTab('clients')"><b>♙</b>Clientes</button>
+<button data-tab="movements" onclick="showTab('movements')"><b>▤</b>Movimientos</button>
+<button data-tab="reports" onclick="showTab('reports')"><b>▥</b>Informes</button>
+</nav>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
+<script>
+const KEY='mi_cartera_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"clients":[],"credits":[],"payments":[]}');
+const money=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0);
+const today=()=>new Date().toISOString().slice(0,10);
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const balance=id=>db.credits.filter(x=>x.clientId===id).reduce((s,x)=>s+x.amount,0)-db.payments.filter(x=>x.clientId===id).reduce((s,x)=>s+x.amount,0);
+const creditBalance=x=>x.amount-db.payments.filter(p=>p.creditId===x.id).reduce((s,p)=>s+p.amount,0);
+const overdue=x=>creditBalance(x)>0&&x.due<today();
+function showTab(t){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===t));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));if(t==='clients')renderClients();if(t==='movements')renderMovements();if(t==='reports')renderReports()}
+function openModal(html){document.getElementById('modalContent').innerHTML=html;document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function openClient(){openModal(`<h3>Nuevo cliente</h3><form onsubmit="addClient(event)"><label>Nombre completo *</label><input id="cName" required maxlength="100" placeholder="Nombre del cliente"><label>Teléfono</label><input id="cPhone" type="tel" placeholder="Número de contacto"><label>Notas</label><textarea id="cNotes" rows="2" placeholder="Información adicional (opcional)"></textarea><button class="btn full" style="margin-top:18px">Guardar cliente</button></form>`)}
+function addClient(e){e.preventDefault();db.clients.push({id:crypto.randomUUID(),name:cName.value.trim(),phone:cPhone.value.trim(),notes:cNotes.value.trim(),created:today()});save();closeModal();showTab('clients')}
+function openCredit(clientId=''){if(!db.clients.length){alert('Primero registra un cliente.');showTab('clients');return}openModal(`<h3>Registrar crédito</h3><form onsubmit="addCredit(event)"><label>Cliente *</label><select id="crClient" required>${db.clients.map(c=>`<option value="${c.id}" ${c.id===clientId?'selected':''}>${esc(c.name)}</option>`).join('')}</select><div class="formgrid"><div><label>Valor *</label><input id="crAmount" type="number" min="1" step="1" required placeholder="100000"></div><div><label>Fecha del crédito</label><input id="crDate" type="date" value="${today()}" required></div></div><label>Fecha límite de pago *</label><input id="crDue" type="date" value="${today()}" required><label>Detalle</label><input id="crDetail" maxlength="160" placeholder="Ej. Compra de mercancía"><button class="btn full" style="margin-top:18px">Guardar crédito</button></form><small class="hint">El saldo pendiente se calculará automáticamente con los abonos.</small>`)}
+function addCredit(e){e.preventDefault();db.credits.push({id:crypto.randomUUID(),clientId:crClient.value,amount:Number(crAmount.value),date:crDate.value,due:crDue.value,detail:crDetail.value.trim()});save();closeModal()}
+function openPayment(clientId='',creditId=''){let open=db.credits.filter(c=>creditBalance(c)>0&&(clientId?c.clientId===clientId:true));if(!open.length){alert('No hay créditos pendientes para registrar abonos.');return}openModal(`<h3>Registrar abono</h3><form onsubmit="addPayment(event)"><label>Crédito pendiente *</label><select id="pCredit" onchange="updatePaymentMax()" required>${open.map(c=>`<option value="${c.id}" ${c.id===creditId?'selected':''}>${esc(db.clients.find(x=>x.id===c.clientId)?.name||'Cliente')} · ${esc(c.detail||'Crédito')} · Pendiente ${money(creditBalance(c))}</option>`).join('')}</select><label>Valor del abono *</label><input id="pAmount" type="number" min="1" step="1" required placeholder="Valor recibido"><label>Fecha del abono</label><input id="pDate" type="date" value="${today()}" required><label>Nota</label><input id="pNote" placeholder="Ej. Pago en efectivo"><button class="btn full" style="margin-top:18px">Guardar abono</button></form>`);updatePaymentMax()}
+function updatePaymentMax(){let c=db.credits.find(x=>x.id===pCredit.value);if(c)pAmount.max=creditBalance(c)}
+function addPayment(e){e.preventDefault();let c=db.credits.find(x=>x.id===pCredit.value),n=Number(pAmount.value);if(!c||n<=0||n>creditBalance(c)){alert('El abono debe ser mayor que cero y no superar el saldo pendiente.');return}db.payments.push({id:crypto.randomUUID(),creditId:c.id,clientId:c.clientId,amount:n,date:pDate.value,note:pNote.value.trim()});save();closeModal()}
+function render(){let cr=db.credits.reduce((s,x)=>s+x.amount,0),pa=db.payments.reduce((s,x)=>s+x.amount,0),bal=cr-pa,late=db.credits.filter(overdue).length; mBalance.textContent=money(bal);mClients.textContent=db.clients.length;mCredits.textContent=money(cr);mPayments.textContent=money(pa);mLate.textContent=late;
+let items=[...db.credits.map(x=>({...x,kind:'Crédito',when:x.date,client:db.clients.find(c=>c.id===x.clientId)?.name||'Cliente'})),...db.payments.map(x=>({...x,kind:'Abono',when:x.date,client:db.clients.find(c=>c.id===x.clientId)?.name||'Cliente'}))].sort((a,b)=>b.when.localeCompare(a.when)).slice(0,5);
+recent.innerHTML=items.length?items.map(itemHTML).join(''):'<div class="empty">Todavía no hay movimientos.<br>Registra tu primer crédito.</div>';
+}
+function itemHTML(x){return `<div class="card"><div class="row"><div><div class="name">${esc(x.client)}</div><div class="muted">${x.kind} · ${esc(x.detail||x.note||'Sin detalle')} · ${x.when}</div></div><strong style="color:${x.kind==='Abono'?'var(--green)':'var(--ink)'}">${money(x.amount)}</strong></div></div>`}
+function renderClients(){let q=clientSearch.value.toLowerCase();let arr=db.clients.filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q));clientList.innerHTML=arr.length?arr.map(c=>`<div class="card"><div class="row"><div><div class="name">${esc(c.name)}</div><div class="muted">${esc(c.phone||'Sin teléfono')} · Registrado ${c.created}</div></div><span class="pill ${balance(c.id)>0?'pending':'ok'}">${balance(c.id)>0?'Debe':'Al día'}</span></div><div class="row" style="margin-top:12px"><strong>${money(balance(c.id))}</strong><div class="actions"><button class="btn secondary" onclick="openCredit('${c.id}')">Crédito</button><button class="btn light" onclick="openPayment('${c.id}')">Abono</button></div></div></div>`).join(''):'<div class="empty">No hay clientes que coincidan.</div>'}
+function renderMovements(){let arr=[...db.credits.map(x=>({...x,kind:'Crédito',when:x.date,client:db.clients.find(c=>c.id===x.clientId)?.name||'Cliente'})),...db.payments.map(x=>({...x,kind:'Abono',when:x.date,client:db.clients.find(c=>c.id===x.clientId)?.name||'Cliente'}))].sort((a,b)=>b.when.localeCompare(a.when));movementList.innerHTML=arr.length?arr.map(itemHTML).join(''):'<div class="empty">Aún no hay movimientos.</div>'}
+function renderReports(){reportSummary.textContent=`Hay ${db.clients.length} clientes, ${db.credits.length} créditos registrados y ${db.payments.length} abonos. El saldo pendiente total es ${money(db.credits.reduce((s,x)=>s+x.amount,0)-db.payments.reduce((s,x)=>s+x.amount,0))}.`}
+function exportCSV(){let rows=[['Tipo','Cliente','Detalle','Valor','Fecha','Vencimiento']];db.credits.forEach(x=>rows.push(['Crédito',db.clients.find(c=>c.id===x.clientId)?.name||'',x.detail,x.amount,x.date,x.due]));db.payments.forEach(x=>rows.push(['Abono',db.clients.find(c=>c.id===x.clientId)?.name||'',x.note,x.amount,x.date,'']));download('\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'movimientos_cartera.csv','text/csv')}
+function backup(){download(JSON.stringify(db,null,2),'respaldo_mi_cartera.json','application/json')}
+function restoreBackup(){let f=restoreFile.files[0];if(!f){alert('Selecciona primero un archivo de respaldo.');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.clients)||!Array.isArray(x.credits)||!Array.isArray(x.payments))throw 0;if(confirm('¿Reemplazar los datos actuales con este respaldo?')){db=x;save();alert('Respaldo restaurado.')}}catch(e){alert('El archivo no es un respaldo válido de Mi Cartera.')}};r.readAsText(f)}
+function download(data,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>

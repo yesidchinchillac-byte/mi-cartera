@@ -1,0 +1,22 @@
+MI CARTERA — PRIMERA VERSION PWA
+
+Incluye:
+- Registro de clientes.
+- Créditos con fecha y fecha límite de pago.
+- Abonos parciales asociados a un crédito.
+- Cálculo de saldos pendientes.
+- Indicador de créditos vencidos en el resumen.
+- Historial de movimientos.
+- Exportación CSV y respaldo/restauración JSON.
+- Diseño adaptable a iPhone y escritorio.
+
+IMPORTANTE SOBRE LOS DATOS:
+Esta versión guarda los datos localmente en el navegador (localStorage). No sincroniza entre dispositivos y no tiene autenticación ni base de datos en la nube. No uses el prototipo como único registro de cartera sin descargar respaldos. Para una versión de producción conectaremos una base de datos segura y acceso privado.
+
+PUBLICAR PARA INSTALAR EN IPHONE:
+1. Descomprime la carpeta.
+2. Publica los archivos en un hosting HTTPS (por ejemplo, un servicio de hosting estático).
+3. Abre la dirección HTTPS en Safari en el iPhone.
+4. Pulsa Compartir > Añadir a pantalla de inicio.
+
+Para que la instalación PWA funcione, el sitio debe estar servido por HTTPS. El service worker requiere HTTPS o localhost.
